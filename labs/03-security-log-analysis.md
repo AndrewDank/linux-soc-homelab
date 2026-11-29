@@ -76,3 +76,18 @@ The 20 latest entries in this snapshot were repeated `Could not connect` message
 **Assessment:** The connection failures recurred after the earlier 9:04–9:05 PM event window. This supports the conclusion that connectivity problems were ongoing during the observation period, but the cause has **not** been established. These logs do not prove a firewall block, a server outage, or malicious activity.
 
 **Next safe diagnostic:** Test TLS reachability to the NTS-KE service using the method described in Ubuntu's Chrony documentation. Interpret a successful TCP/TLS connection only as reachability evidence, not proof that Chrony itself is fully synchronized.
+
+
+## Follow-up: TLS connection test on November 29, 2026
+
+The following read-only test was performed on the Linux laptop:
+
+```bash
+timeout 10 openssl s_client -connect 1.ntp.ubuntu.com:4460 -servername 1.ntp.ubuntu.com -brief </dev/null
+```
+
+**Observed result:** The connection was established to the resolved server address on TCP port 4460. OpenSSL displayed TLS 1.3, cipher suite `TLS_AES_256_GCM_SHA384`, certificate-chain verification `OK`, and `DONE`.
+
+**Interpretation:** At the time of this test, the laptop could reach the time server's NTS-KE port and complete a TLS handshake. This is different from the earlier `chronyd` connection failures, so network reachability was not consistently blocked across the observations. The output does **not** establish that a complete NTS key exchange succeeded, that `chronyd` has recovered, or that UDP port 123 is functioning. The OpenSSL invocation did not explicitly request hostname verification (it used `-servername` for SNI).
+
+**Next evidence to collect:** Re-run `chronyc -N sources -v` and check the current source selection (`^*`), reachability values, and sample ages. Do not declare resolution based on the OpenSSL test alone.
