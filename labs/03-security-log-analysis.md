@@ -1,6 +1,6 @@
 # Lab 03 — Investigating Linux time synchronization warnings
 
-**Status:** Investigation ongoing — network time synchronization issue observed; root cause not confirmed.
+**Status:** Synchronization observed working again; intermittent NTS connection failure cause not confirmed.
 
 ## Goal
 
@@ -91,3 +91,26 @@ timeout 10 openssl s_client -connect 1.ntp.ubuntu.com:4460 -servername 1.ntp.ubu
 **Interpretation:** At the time of this test, the laptop could reach the time server's NTS-KE port and complete a TLS handshake. This is different from the earlier `chronyd` connection failures, so network reachability was not consistently blocked across the observations. The output does **not** establish that a complete NTS key exchange succeeded, that `chronyd` has recovered, or that UDP port 123 is functioning. The OpenSSL invocation did not explicitly request hostname verification (it used `-servername` for SNI).
 
 **Next evidence to collect:** Re-run `chronyc -N sources -v` and check the current source selection (`^*`), reachability values, and sample ages. Do not declare resolution based on the OpenSSL test alone.
+
+
+## Follow-up: Synchronization source recovered (November 29, 2026)
+
+A repeat `chronyc -N sources -v` check following the successful TLS connectivity test showed:
+
+| Source | State | Reach |
+| --- | --- | --- |
+| `1.ntp.ubuntu.com` | `^?` (unusable) | `0` |
+| `2.ntp.ubuntu.com` | `^+` (combined with selected source) | `377` |
+| `3.ntp.ubuntu.com` | `^?` (unusable) | `0` |
+| `4.ntp.ubuntu.com` | `^*` (selected source) | `377` |
+| `ntp-bootstrap.ubuntu.com` | `^-` (usable but not combined) | `377` |
+
+The output also listed two IP-address-only sources whose state was `^?`; their origin and selection reason were not established in this exercise.
+
+**Meaning:** Chrony had a selected source and another combined source. The octal reach value `377` indicates a valid response during each of the previous eight polls for the applicable source. This confirms that Chrony was obtaining time samples again, despite two Ubuntu source names remaining unusable.
+
+## Final assessment
+
+**Observed outcome:** Time synchronization had recovered by the final source check. **Root cause:** Unconfirmed intermittent connectivity/NTS issues affecting particular sources. **Security classification:** No evidence of compromise, malicious activity, or a confirmed cybersecurity incident. The exercise is documented as an operational reliability investigation, not an attack report.
+
+**Skills demonstrated:** Log triage, distinguishing symptoms from root causes, reading source-selection and reachability indicators, making a safe connectivity test, and documenting incomplete evidence without overstating conclusions.
