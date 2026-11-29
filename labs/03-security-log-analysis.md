@@ -17,6 +17,7 @@ sudo journalctl -b -p warning -n 15 --no-pager
 timedatectl status
 chronyc -N tracking
 chronyc -N sources -v
+sudo chronyc -N authdata
 ```
 
 ## Observations (November 28, 2026; local time)
@@ -26,21 +27,25 @@ chronyc -N sources -v
 3. `chronyc -N tracking` listed `2.ntp.ubuntu.com` as its recorded reference source, reported stratum 3 and `Leap status: Normal`, and showed a reference time earlier than the current time.
 4. `chronyc -N sources -v` listed five configured sources. **All five** showed `^?` (currently unusable) and `Reach: 0`. Three showed a last received sample about 43 minutes earlier; the other two had no received sample shown. No source had the `^*` current-selection indicator in this snapshot.
 
+5. `sudo chronyc -N authdata` showed NTS mode for all five Ubuntu sources. Each had `KeyID: 1`, `Type: 30`, and `KLen: 128`, which indicates a prior successful NTS key establishment. The `Last` value was approximately 47 minutes for each source. The 1st and 3rd sources showed `Atmp: 879`, `NAK: 1`, and `Cook: 0`. The 2nd, 4th, and bootstrap sources showed `Atmp: 0`, `NAK: 0`, `Cook: 7`, and `CLen: 64`.
+
 ## Interpretation
 
 The system had established a time reference earlier, yet its configured sources were not returning valid recent responses when checked. A synchronized flag alone does **not** prove that every current time-server connection works.
 
 Port `4460/tcp` is used for Network Time Security key exchange (NTS-KE), while regular NTP exchanges typically use `123/udp`. Connection failures could involve network filtering, routing, the remote service, or NTS negotiation; **these causes were not confirmed**.
 
+The NTS authentication data suggests that key establishment worked earlier, but the 1st and 3rd sources have experienced many unsuccessful re-establishment attempts since then. The NAK flags indicate an NTS negative acknowledgment (which can follow an expired or invalid cookie). Other sources retained cookies, even though the latest reachability snapshot did not show successful recent NTP responses. Neither of these findings alone proves a specific cause.
+
 The available evidence **does not establish a cyberattack**. This is a system/network reliability finding that deserves troubleshooting.
 
 ## Next read-only diagnostic
 
 ```bash
-sudo chronyc -N authdata
+sudo journalctl -b -t chronyd -n 20 --no-pager
 ```
 
-This can reveal the NTS authentication state and information about unsuccessful key-establishment attempts. Compare its output with the official Ubuntu/chrony documentation before drawing a conclusion.
+Review recent Chrony messages to determine whether network time security connection failures continue. Do not change time-server or firewall configuration until the evidence supports a specific hypothesis.
 
 ## Learning outcome
 
