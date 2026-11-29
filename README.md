@@ -23,9 +23,13 @@ I am learning Linux administration, network troubleshooting, and security operat
 1. **[Install Linux on repurposed hardware](labs/01-linux-installation.md)** — Created a bootable USB drive, tested Xubuntu in a live session, installed it on the internal drive, and confirmed it booted independently.
 2. **[Investigate Linux network connectivity](labs/02-network-troubleshooting.md)** — Identified network interfaces, connected to Wi-Fi, compared failed ICMP ping replies with working DNS and HTTPS access, and documented the limits of the evidence.
 
+## Active investigation
+
+- **[Lab 03 — Investigating Linux time synchronization warnings](labs/03-security-log-analysis.md)** — Analyzed `journalctl` warnings, checked `timedatectl` and Chrony sources, and documented unresolved connectivity findings without claiming an attack.
+
 ## Planned exercises (not yet completed)
 
-- Investigate system warnings and authentication events using `journalctl`.
+- Investigate authentication events using `journalctl` and learn log triage.
 - Configure and test SSH remote access from a separate computer.
 - Practice basic log triage and write a short simulated incident report.
 
@@ -46,4 +50,4 @@ Each lab describes the objective, relevant commands, observations, interpretatio
 
 ## Project status
 
-In progress. The two documented labs reflect work completed so far; future projects will be added only after they have been performed.
+In progress. Labs 01 and 02 are completed; Lab 03 records an ongoing investigation. Further projects will be added as they are performed.
