@@ -61,3 +61,18 @@ Review recent Chrony messages to determine whether network time security connect
 - [Chrony: chronyc reference manual](https://chrony-project.org/doc/latest/chronyc.html)
 
 *This is a record of an actual home-lab exercise. No intentionally generated attack traffic is claimed.*
+
+
+## Follow-up: Repeat warnings at 9:30 PM PST
+
+A later read-only check used:
+
+```bash
+sudo journalctl -b -t chronyd -n 20 --no-pager
+```
+
+The 20 latest entries in this snapshot were repeated `Could not connect` messages from `chronyd` between approximately **9:30:23 PM and 9:30:42 PM PST** on November 28, 2026. The affected sources shown were `1.ntp.ubuntu.com` and `3.ntp.ubuntu.com`, with destination **TCP port 4460** (Network Time Security key establishment). The public record omits the computer's hostname and the specific resolved addresses.
+
+**Assessment:** The connection failures recurred after the earlier 9:04–9:05 PM event window. This supports the conclusion that connectivity problems were ongoing during the observation period, but the cause has **not** been established. These logs do not prove a firewall block, a server outage, or malicious activity.
+
+**Next safe diagnostic:** Test TLS reachability to the NTS-KE service using the method described in Ubuntu's Chrony documentation. Interpret a successful TCP/TLS connection only as reachability evidence, not proof that Chrony itself is fully synchronized.
